@@ -1,32 +1,22 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { UserContext } from '../context/user-context'
-import { useNavigate } from 'react-router-dom';
+import React, { useContext } from "react";
+import { UserContext } from "../context/user-context";
+import { Navigate } from "react-router-dom";
+
 const UserAuth = ({ children }) => {
+    const { user, loading } = useContext(UserContext);
 
-    const { user } = useContext(UserContext);
-    const [loading, setLoading] = useState(true);
-    const token = localStorage.getItem("token")
-    const navigate = useNavigate();
-
-    useEffect(() => {
-        if (user) {
-            setLoading(false);
-        }
-        if (!token || !user) {
-            navigate("/");
-        }
-    }, [])
-
-
+    // Wait until authentication check is complete
     if (loading) {
-        return <div>Loading...</div>
+        return <div>Loading...</div>;
     }
 
-    return (
-        <>
-            {children}
-        </>
-    )
-}
+    // If user is not authenticated, redirect
+    if (!user) {
+        return <Navigate to="/" replace />;
+    }
 
-export default UserAuth
+    // If authenticated, allow access
+    return children;
+};
+
+export default UserAuth;
