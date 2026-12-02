@@ -22,9 +22,9 @@ const marqueeTexts = [
     "💻✨ From prompt to project — Sleek Mind helps you design, write, and manage code effortlessly."
 ];
 
-const Navbar = () => {
+const Navbar = ({ isLoggedIn, setIsLoggedIn }) => {
     const navigate = useNavigate();
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    // const [isLoggedIn, setIsLoggedIn] = useState(false);
     const [isOpen, setIsOpen] = useState(false);
     const [scrolled, setScrolled] = useState(true);
 
@@ -41,24 +41,12 @@ const Navbar = () => {
         return () => window.removeEventListener("scroll", onScroll);
     }, []);
 
-
-    useEffect(() => {
-        if (localStorage.getItem("token")) {
-            setIsLoggedIn(true);
-        }
-        else {
-            setIsLoggedIn(false);
-        }
-    }, [])
-
-    const handleLogOut = () => {
-        axios.get("/users/logout").then(response => console.log(response.data.message)).catch(error => console.log(error));
-        localStorage.removeItem("token")
-        localStorage.removeItem("user")
+    const handleLogOut = async () => {
+        await axios.post("/users/logout").then(response => { }).catch(error => console.warn(error));
         setIsLoggedIn(false)
-        navigate("/")
-        window.location.reload();
+        navigate("/", { replace: true })
     }
+
     return (
         <>
             {
@@ -72,9 +60,9 @@ const Navbar = () => {
                     direction="left"
                     loop={0}
                 >
-                {marqueeTexts.map((text, index) => (
-                    <span key={index} className='mx-12'>{text}</span>
-                ))}
+                    {marqueeTexts.map((text, index) => (
+                        <span key={index} className='mx-12'>{text}</span>
+                    ))}
                 </Marquee>
             }
             <div className={`fixed w-full bg-white/75 backdrop-blur-xl text-slate-800 border-b border-slate-200 z-50 transition-all duration-300 ease-out ${scrolled ? "top-8" : "top-2"}`}>
@@ -116,7 +104,7 @@ const Navbar = () => {
                                 </div>
                             </div>
                         )}
-                        {!isLoggedIn && <button className="bg-[#433bff] md:flex ml-8 hidden text-white px-3 py-2 rounded-sm shadow-sm" onClick={()=> navigate('/register')}>
+                        {!isLoggedIn && <button className="bg-[#433bff] md:flex ml-8 hidden text-white px-3 py-2 rounded-sm shadow-sm" onClick={() => navigate('/register')}>
                             Get Started
                         </button>}
 
@@ -132,7 +120,7 @@ const Navbar = () => {
                     <X size={22} />
                 </button>
                 <ul className="flex flex-col gap-2 mt-8 px-6 text-lg font-semibold text-slate-800">
-                {isLoggedIn && <li className='w-full text-left hover:bg-slate-100 p-2 rounded'><Link to="/profile" onClick={() => setIsOpen(false)}>Profile</Link></li>}
+                    {isLoggedIn && <li className='w-full text-left hover:bg-slate-100 p-2 rounded'><Link to="/profile" onClick={() => setIsOpen(false)}>Profile</Link></li>}
                     {leftNavItems.map((item, index) => (
                         <li key={index} className='w-full text-left hover:bg-slate-100 p-2 rounded'><Link to={item.link} onClick={() => setIsOpen(false)}>{item.title}</Link></li>
                     ))}

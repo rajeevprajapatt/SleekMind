@@ -21,20 +21,28 @@ const LoginComponent = ({ onForgotPassword }) => {
   const { user, setUser } = useContext(UserContext);
   const [error, setError] = useState("");
 
-
   useEffect(() => {
-    if (localStorage.getItem('token')) {
-      navigate('/')
-    }
-  }, []);
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get("/users/auth/me");
+
+        if (response.data.user) {
+          setUser(response.data.user);
+          navigate("/", { replace: true });
+        }
+      } catch (error) {
+        if (error.response?.status !== 401) {
+          console.error("Error checking authentication:", error);
+        }
+      }
+    };
+
+    checkAuth();
+  }, [navigate, setUser]);
 
   const onSubmit = async (data) => {
     try {
       const response = await axios.post('/users/login', data);
-
-      localStorage.setItem('token', response.data.token);
-      localStorage.setItem('user', JSON.stringify(response.data.user));
-
       setUser(response.data.user);
       navigate('/');
     } catch (error) {
@@ -42,6 +50,39 @@ const LoginComponent = ({ onForgotPassword }) => {
       setError("Invalid email or password. Please try again.");
     }
   }
+  // const navigate = useNavigate();
+  // const {
+  //   register,
+  //   handleSubmit,
+  //   watch,
+  //   formState: { errors },
+  // } = useForm()
+
+  // const [isLoading, setIsLoading] = useState(false);
+  // const { user, setUser } = useContext(UserContext);
+  // const [error, setError] = useState("");
+
+
+  // useEffect(() => {
+  //   if (localStorage.getItem('token')) {
+  //     navigate('/')
+  //   }
+  // }, []);
+
+  // const onSubmit = async (data) => {
+  //   try {
+  //     const response = await axios.post('/users/login', data);
+
+  //     localStorage.setItem('token', response.data.token);
+  //     localStorage.setItem('user', JSON.stringify(response.data.user));
+
+  //     setUser(response.data.user);
+  //     navigate('/');
+  //   } catch (error) {
+  //     console.error('Login error:', error);
+  //     setError("Invalid email or password. Please try again.");
+  //   }
+  // }
 
   return (
     <div className="w-full max-w-100">
