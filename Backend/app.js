@@ -15,10 +15,11 @@ connect();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
-// app.use(cors(corsOptions)); 
 
 // app.use(cors());
 const allowedOrigins = [
+    // "http://localhost:5173",  // Vite frontend
+    // "http://localhost:3000",  // CRA or Next.js local
   "https://sleekmind.vercel.app",
   "https://sleekmind-kfrkwn6ol-rajeevprajapat43-gmailcoms-projects.vercel.app"  // Vercel preview URL
 ];

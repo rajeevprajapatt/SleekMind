@@ -1,4 +1,3 @@
-import dotenv from "dotenv/config";
 import http from "http";
 import app from "./app.js";
 import { Server } from 'socket.io';
@@ -8,16 +7,17 @@ import projectModel from './models/project-model.js';
 import User from "./models/user.js";
 import ChatMessage from "./models/chat-message.js";
 import { generateResult } from "./services/ai_service.js";
-import { text } from "stream/consumers";
 
 const Port = process.env.PORT || 3000;
 // const allowedOrigins = ["http://localhost:5173", "http://localhost:3000", "http://
 
 const allowedOrigins = [
+    // "http://localhost:5173",
+    // "http://127.0.0.1:5173",
     "https://sleekmind.vercel.app",
     "https://sleekmind-kfrkwn6ol-rajeevprajapat43-gmailcoms-projects.vercel.app"  // Vercel preview URL
 ];
-// const allowedOrigins = [
+// const allowedOrigins = [f
 //   "http://localhost:5173",  // Vite frontend
 //   "http://localhost:3000",  // CRA or Next.js local
 //   "http://127.0.0.1:5173",
@@ -38,7 +38,18 @@ const io = new Server(server, {
 
 io.use(async (socket, next) => {
     try {
-        const token = socket.handshake.auth?.token || socket.handshake.headers.authorization?.split(' ')[1];
+        const cookieHeader = socket.handshake.headers.cookie || "";
+        const accessTokenCookie = cookieHeader
+            .split(";")
+            .map(cookie => cookie.trim())
+            .find(cookie => cookie.startsWith("accessToken="));
+        const cookieToken = accessTokenCookie
+            ? decodeURIComponent(accessTokenCookie.slice("accessToken=".length))
+            : undefined;
+        const authorization = socket.handshake.headers.authorization;
+        const token = socket.handshake.auth?.token
+            || authorization?.split(" ")[1]
+            || cookieToken;
         const projectId = socket.handshake.query.projectId;
 
         if (!mongoose.Types.ObjectId.isValid(projectId)) {
@@ -69,7 +80,7 @@ io.use(async (socket, next) => {
 io.on('connection', socket => {
     socket.roomId = socket.project._id.toString();
 
-    console.log("a user connected");
+    // console.log("a user connected");
 
     socket.join(socket.roomId);
 
@@ -90,7 +101,6 @@ io.on('connection', socket => {
             const AIindex = message.indexOf('@ai');
             const prompt = message.substr(AIindex + 3, message.length).trim();
             const result = await generateResult(prompt);
-            // console.log(JSON.parse(result));
 
             const AI_USER_ID = "000000000000000000000001";
             user = await User.findById(AI_USER_ID);
@@ -151,14 +161,14 @@ io.on('connection', socket => {
                 sender: user._id,
                 message: normalizedMessage
             })
-            console.log("AI response created:", AIresponse);
+            // console.log("AI response created:", AIresponse);
             io.to(socket.roomId).emit('project-message', AIresponse);
         }
-        console.log("message sent");
+        // console.log("message sent");
     })
 
     socket.on('disconnect', () => {
-        console.log("a user disconnected");
+        // console.log("a user disconnected");
         socket.leave(socket.roomId);
     });
 })
