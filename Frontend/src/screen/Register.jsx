@@ -2,23 +2,16 @@ import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 
-
 import axios from "../config/axios";
 import { UserContext } from "../context/user-context";
 import { Sparkles, Mail, Lock, User, ArrowRight } from 'lucide-react';
 import { Button, Card, Input, Label, GoogleIcon, GithubIcon } from '../components/UIcomponents'
 import logo from '../assets/urlLogo.png'
 
-
-
 const Register = () => {
     const { setUser } = useContext(UserContext);
     const navigate = useNavigate();
     const [isLoading, setIsLoading] = useState(false);
-
-    if(localStorage.getItem("token")) {
-        navigate("/");
-    }
 
     const {
         register,
@@ -26,26 +19,40 @@ const Register = () => {
         formState: { errors },
     } = useForm();
 
+    useEffect(() => {
+        const checkAuth = async () => {
+            try {
+                const response = await axios.get("/users/auth/me");
+
+                if (response.data.user) {
+                    setUser(response.data.user);
+                    navigate("/", { replace: true });
+                }
+            } catch (error) {
+                if (error.response?.status !== 401) {
+                    console.error("Error checking authentication:", error);
+                }
+            }
+        };
+
+        checkAuth();
+    }, [navigate, setUser]);
+
     const onSubmit = async (data) => {
         try {
-            const response = await axios.post("/users/register", {
+            const response = await axios.post('/users/register', {
                 fullName: data.name,
                 email: data.email,
                 password: data.password,
             });
-
-            
-            localStorage.setItem("token", response.data.token);
-            localStorage.setItem("user", JSON.stringify(response.data.user));
             setUser(response.data.user);
-
-            window.location.href = "/dashboard";
+            navigate('/');
         } catch (error) {
-            console.log(error.response?.data || "Registration failed");
+            console.error('Registration error:', error);
         }
-    };
+    }
 
-      return (
+    return (
         <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 relative overflow-hidden font-sans selection:bg-blue-200">
 
             {/* Background Gradient */}

@@ -67,8 +67,6 @@ const Project = () => {
 
     socket.on("connect", () => {
 
-      // console.log("projectId : ", project._id);
-
       axios.get(`/chats/${project._id}`)
         .then(response => {
           setMessages(response.data);
@@ -99,7 +97,6 @@ const Project = () => {
         "000000000000000000000001";
 
       setAiLoading(false);
-      // if (isAI) setAiLoading(false);
     });
 
     return () => {
@@ -108,14 +105,12 @@ const Project = () => {
     };
   }, [project._id]);
 
-  // console.log("Ai generated files:", AiGeneratedFiles);
-
   //Fetch project users
   useEffect(() => {
     axios.get(`projects/getProject/${location.state.project._id}`)
       .then((res) => {
         const users = res.data.project.users;
-        const currentUserId = JSON.parse(localStorage.getItem("user"))?._id;
+        const currentUserId = user?._id;
         const currentUser = users.find(user => user._id === currentUserId);
         const otherProjectUsers = users.filter(user => user._id !== currentUserId).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
         setProjectUsers([currentUser, ...otherProjectUsers])
@@ -215,8 +210,6 @@ const Project = () => {
 
   const checkUpdate = () => {
     if (!currentFile?.fileId) return;
-
-    // console.log("Checking for content update for fileId:", currentFile.fileId);
 
     axios.get("/chats/getMessage", {
       params: {

@@ -1,6 +1,7 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { UserContext } from '../context/user-context';
+import axios from '../config/axios';
 import Navbar from '../components/Navbar';
 import image1 from '../assets/Image1.jpg';
 import image2 from '../assets/Image2.jpg';
@@ -66,6 +67,7 @@ const Home = () => {
   const navigate = useNavigate();
   const [fontsReady, setFontsReady] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
     document.fonts.ready.then(() => {
@@ -79,12 +81,30 @@ const Home = () => {
     }, 1500); // Simulate loading time
   }, [])
 
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get("/users/auth/me");
+        if (response.data.user) {
+          setIsLoggedIn(true);
+        } else {
+          setIsLoggedIn(false);
+        }
+      } catch (error) {
+        // console.error("Error checking authentication:", error);
+        setIsLoggedIn(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
+
   return (
     <>
       {loading ? <SkeletonCard /> : (
         <main className='min-h-screen bg-transparent text-slate-900' >
           <div className="home-banner w-full" >
-            <Navbar />
+            <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn}/>
             <div className='pt-16' />
             <div className='flex flex-col items-center justify-center text-center gap-4 text-slate-900'>
               {fontsReady && (
@@ -107,7 +127,7 @@ const Home = () => {
               )}
               <p className='pb-5 text-slate-600 text-sm md:text-2xl'>See how your work connects to goals while working alongside AI that understands your business.</p>
               <div className='flex items-center gap-6 text-lg font-semibold pb-5'>
-                {user ? <Magnet padding={50} disabled={false} magnetStrength={50}>
+                {isLoggedIn ? <Magnet padding={50} disabled={false} magnetStrength={50}>
                   <button onClick={() => navigate("/dashboard")} className='bg-[#2f27ce] text-white flex justify-center gap-1 md:p-4 md:px-7 p-2 px-4 rounded-md cursor-pointer'>Dashboard</button>
                 </Magnet>
                   : <button onClick={() => navigate("/register")} className='bg-[#2f27ce] text-white flex justify-center gap-1 md:p-4 md:px-7 p-2 px-4 rounded-md'>Get Started</button>

@@ -27,6 +27,7 @@ const Dashboard = () => {
   const [fontsReady, setFontsReady] = useState(false);
   const [selectedSort, setSelectedSort] = useState("new");
   const [projectDescription, setProjectDescription] = useState("");
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
 
   const items = projects.map((project) => (
@@ -106,7 +107,7 @@ const Dashboard = () => {
       setIsModalOpen(false);
       setProjectName("");
       setProjectDescription("");
-      window.location.reload();
+      // window.location.reload();
     })
       .catch((err) => {
         console.error("Error creating project:", err)
@@ -114,29 +115,33 @@ const Dashboard = () => {
   }
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
+    const controller = new AbortController();
 
-    if (!token || !storedUser) {
-      navigate("/");
-      return;
-    }
-    else {
-      setUser(JSON.parse(storedUser));
-    }
-
-  }, [navigate, setUser])
-
-  useEffect(() => {
-    if (user) {
-      axios.get("/projects/all").then(response => {
-        const sorted = sortProjects(response.data.projects, "new");
-        setProjects(sorted);
-      }).catch(err => {
+    const fetchProjects = async () => {
+      try {
+        const authResponse = await axios.get("/users/auth/me", { signal: controller.signal });
+        if (!authResponse.data.user) {
+          navigate("/login");
+          return;
+        }
+        axios.get("/projects/all").then(response => {
+          const sorted = sortProjects(response.data.projects, "new");
+          setProjects(sorted);
+        }).catch(err => {
+          console.error("Error fetching projects:", err);
+        })
+      }
+      catch (err) {
         console.error("Error fetching projects:", err);
-      })
+      }
     }
-  }, [user]);
+
+    fetchProjects();
+
+    return () => {
+      controller.abort();
+    }
+  },[navigate,projects]);
 
   const sortProjects = (projectList, type) => {
     const sorted = [...projectList];
@@ -173,9 +178,27 @@ const Dashboard = () => {
     ));
   }
 
+    useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const response = await axios.get("/users/auth/me");
+        console.log("Auth check response:", response.data);
+        if (response.data.user) {
+          setIsLoggedIn(true);
+        } else {
+          setIsLoggedIn(false);
+        }
+      } catch (error) {
+        console.error("Error checking authentication:", error);
+        setIsLoggedIn(false);
+      }
+    };
+    checkAuth();
+  }, []);
+
   return (
     <main className='' >
-      <Navbar />
+      <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn}/>
       <div className="md:pt-32 pt-20 w-full" />
       <div className='md:w-[80%] w-[96%] md:flex md:flex-row-reverse  justify-between items-center mx-[3%] md:m-auto text-slate-900'>
         <div className='md:w-2/3 w-full h-full md:p-16 p-4'>
