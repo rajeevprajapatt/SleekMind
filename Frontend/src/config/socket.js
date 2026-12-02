@@ -6,9 +6,6 @@ export const initializeSocket = (projectId) => {
     socketInstance = io(import.meta.env.VITE_API_URL, {
         transports: ["websocket", "polling"], // IMPORTANT
         withCredentials: true,               // CORS FIX
-        auth: {
-            token: localStorage.getItem("token"),
-        },
         query: {
             projectId,   // allowed
         }
