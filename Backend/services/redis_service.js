@@ -1,4 +1,6 @@
 import Redis from 'ioredis';
+import dotenv from 'dotenv';
+dotenv.config();
 
 // Create a new Redis instance
 const redisClient = new Redis({
