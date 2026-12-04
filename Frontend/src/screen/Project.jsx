@@ -1,17 +1,17 @@
-import React, { useEffect, useState, useContext } from 'react'
+import React, { useEffect, useState, useContext,useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import defaultAvatar from '../assets/defaultAvatar.jpg';
 import axios from '../config/axios';
 import { initializeSocket } from '../config/socket';
-import { UserContext } from '../context/user-context'
-import { useRef } from 'react';
-import chatBotImage from '../assets/Chat bot.png';
-import SplitText from '../animations/SplitText';
-import Conversation from '../assets/ChatConversation.png';
-import bgImage from '../assets/5072612.jpg'
+import { UserContext } from '../context/user-context';
+
 import Editor from "@monaco-editor/react";
 import { X, Menu } from 'lucide-react'
 import { Link } from 'react-router-dom'
+
+import defaultAvatar from '../assets/defaultAvatar.jpg';
+import chatBotImage from '../assets/Chat bot.png';
+import SplitText from '../animations/SplitText';
+import Conversation from '../assets/ChatConversation.png';
 
 const rightSideBarItems = [
   {
@@ -27,7 +27,6 @@ const rightSideBarItems = [
     icon: "ri-information-2-line", label: "Project Info", action: "projectInfoScreen", isMd: true
   }
 ]
-const avatarUrl = "https://i.pravatar.cc/150?img=68";
 
 const Project = () => {
   const location = useLocation();
@@ -35,6 +34,7 @@ const Project = () => {
   const messageBox = useRef();
   const socketRef = useRef(null);
   const { user } = useContext(UserContext);
+  const userId = user?._id;
 
   const [users, setUsers] = useState([]);
   const [message, setMessage] = useState('');
@@ -51,7 +51,6 @@ const Project = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [messageScreen, setMessageScreen] = useState(true);
   const [projectInfoScreen, setProjectInfoScreen] = useState(false);
-  const userId = JSON.parse(localStorage.getItem("user"))?._id;
   const [deleteConfirmation, setDeleteConfirmation] = useState(false);
 
   function handleDeleteProject() {
@@ -92,10 +91,6 @@ const Project = () => {
         });
       }
 
-      const isAI =
-        String(newMessage.sender?._id) ===
-        "000000000000000000000001";
-
       setAiLoading(false);
     });
 
@@ -110,7 +105,7 @@ const Project = () => {
     axios.get(`projects/getProject/${location.state.project._id}`)
       .then((res) => {
         const users = res.data.project.users;
-        const currentUserId = user?._id;
+        const currentUserId = userId;
         const currentUser = users.find(user => user._id === currentUserId);
         const otherProjectUsers = users.filter(user => user._id !== currentUserId).sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
         setProjectUsers([currentUser, ...otherProjectUsers])
@@ -206,8 +201,6 @@ const Project = () => {
     monaco.editor.setTheme("vscode-light-modern");
   };
 
-  // console.log(currentFile)
-
   const checkUpdate = () => {
     if (!currentFile?.fileId) return;
 
@@ -240,7 +233,7 @@ const Project = () => {
 
     socketRef.current.emit("project-message", {
       message,
-      sender: user._id,
+      sender: userId,
       projectId: project._id
     });
     setMessage("");
@@ -285,9 +278,7 @@ const Project = () => {
             className={`message-box flex flex-col ${messages.length > 0 ? "" : "justify-center"} gap-1 overflow-y-auto px-2 py-2 h-full pb-20 rounded-br-xl border-r-2 border-slate-200 bg-white/70`}>
             {messages.length === 0 &&
               <div className='flex flex-col justify-center items-center w-full'>
-                {/* <p className="text-center text-xl text-gray-500">Start conversation now with<br /> your team & AI</p> */}
                 <img src={Conversation} width="300"></img>
-                {/* <p className='text-center text-sm text-gray-500'>Type a message with @ai to chat with AI assistant</p> */}
               </div>
             }
             {messages.map((msg, index) => {
@@ -430,6 +421,8 @@ const Project = () => {
             ))}
           </div>
         </div>
+        
+        {/* Editor Section */}
         {currentFile && Object.keys(currentFile).length > 0 ? (
           <div className='code-editor w-full h-full overflow-hidden bg-white/10'>
             <div className='top flex h-[7.9%] items-center bg-slate-100 text-slate-800 text-md overflow-x-scroll no-scrollbar sticky z-10 w-full border-b border-slate-200'>
@@ -502,10 +495,9 @@ const Project = () => {
         )}
       </section>
 
-
-
+      {/* Add collaborators modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-40">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-transparent backdrop-blur-md bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-md mx-2 p-4 flex flex-col">
             <div className="flex justify-between items-center mb-4">
               <h2 className="text-lg font-semibold">Select Users</h2>
@@ -548,6 +540,7 @@ const Project = () => {
         </div>
       )}
 
+      {/* Project Info Modal */}
       {projectInfoScreen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-xl bg-opacity-40">
 
@@ -649,6 +642,7 @@ const Project = () => {
         </div>
       )}
 
+      {/* Delete Confirmation Modal */}
       {deleteConfirmation && (
         <div className="fixed inset-0 z-100 flex items-center justify-center bg-black/30 backdrop-blur-xl bg-opacity-40">
           <div className="bg-white rounded-lg shadow-lg w-full max-w-sm mx-2 p-4 flex flex-col items-center">
@@ -706,4 +700,3 @@ const Project = () => {
 }
 
 export default Project
-

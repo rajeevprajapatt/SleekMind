@@ -1,15 +1,17 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { UserContext } from '../context/user-context';
 import axios from '../config/axios';
+
 import Navbar from '../components/Navbar';
-import image1 from '../assets/Image1.jpg';
-import image2 from '../assets/Image2.jpg';
-import SplitText from '../animations/SplitText';
-import team_chat from '../assets/team_chat.jpg';
 import Footer from '../components/Footer';
 import Magnet from '../animations/Magnet';
+import SplitText from '../animations/SplitText';
 import SkeletonCard from '../components/SkeletonCard';
+
+import image1 from '../assets/Image1.jpg';
+import image2 from '../assets/Image2.jpg';
+import team_chat from '../assets/team_chat.jpg';
 
 const tiredCommunication = [
   "Project updates scattered across chats, emails, and docs",

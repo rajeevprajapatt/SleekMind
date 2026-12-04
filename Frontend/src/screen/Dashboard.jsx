@@ -1,14 +1,13 @@
 import React, { useContext, useState, useEffect, } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { UserContext } from '../context/user-context'
 import axios from "../config/axios"
+
 import Navbar from '../components/Navbar'
-import DeveloperImage from '../assets/Gemini_Generated_Image_nc6jxfnc6jxfnc6j.png'
 import SplitText from '../animations/SplitText';
 import Footer from '../components/Footer'
-import bgImage from '../assets/BG_Image.jpg';
 import AnimatedList from '../animations/AnimatedList'
-
+import DeveloperImage from '../assets/Gemini_Generated_Image_nc6jxfnc6jxfnc6j.png'
 
 const sortOptions = [
   { value: "new", label: "Newest" },
@@ -16,7 +15,6 @@ const sortOptions = [
   { value: "ztoa", label: "Z to A" },
   { value: "old", label: "Oldest" },
 ];
-
 
 const Dashboard = () => {
   const { user, setUser } = useContext(UserContext);
@@ -28,7 +26,6 @@ const Dashboard = () => {
   const [selectedSort, setSelectedSort] = useState("new");
   const [projectDescription, setProjectDescription] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-
 
   const items = projects.map((project) => (
     <div
@@ -182,7 +179,6 @@ const Dashboard = () => {
     const checkAuth = async () => {
       try {
         const response = await axios.get("/users/auth/me");
-        console.log("Auth check response:", response.data);
         if (response.data.user) {
           setIsLoggedIn(true);
         } else {
@@ -199,7 +195,9 @@ const Dashboard = () => {
   return (
     <main className='' >
       <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn}/>
+
       <div className="md:pt-32 pt-20 w-full" />
+
       <div className='md:w-[80%] w-[96%] md:flex md:flex-row-reverse  justify-between items-center mx-[3%] md:m-auto text-slate-900'>
         <div className='md:w-2/3 w-full h-full md:p-16 p-4'>
           {fontsReady && (
@@ -231,8 +229,8 @@ const Dashboard = () => {
           <img src={DeveloperImage} width='80%'></img>
         </div>
       </div>
-      <div className="md:pt-12 pt-8 h-0" />
 
+      <div className="md:pt-12 pt-8 h-0" />
 
       <div className='text-slate-800 md:w-[80%] w-[90%] mx-[5%] md:m-auto md:mt-10 mt-1 mb-5'>
         <div className="projects md:text-lg text-md bg-[#433bff] flex justify-between items-center md:p-3 p-3 rounded-md shadow-md">
@@ -260,6 +258,7 @@ const Dashboard = () => {
       <div className="pt-2 h-0" />
 
       <Footer />
+
       {isModalOpen && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-2xl bg-opacity-40 z-50">
           <div className="bg-white rounded-lg shadow-lg p-6 w-full max-w-md">
@@ -306,11 +305,8 @@ const Dashboard = () => {
         </div>
       )}
 
-
     </main>
   )
 }
 
 export default Dashboard
-
-
